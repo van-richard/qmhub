@@ -14,6 +14,7 @@ Welcome to QMHub's documentation!
    api
    deployment_validation
    recentering_gradient_fix
+   sqm_lrec_repairs
 
 
 
