@@ -117,9 +117,11 @@ def get_scaling_factor_lrec(dij_min=None, cutoff=None, swdist=None, *, rij=None)
     if dij_min is None:
         dij_min = get_dij_min(rij=rij)
 
-    ratio = 1 - dij_min / cutoff
-    scaling_factor = 1 - (2 * ratio**3 - 3* ratio**2 + 1)**2
-    scaling_factor *= (ratio < 1.)
+    # Factoring 1-f**2 avoids cancellation where the weight approaches zero.
+    # The explicit support also permits harmless zero-weight buffered sites.
+    inside = dij_min < cutoff
+    ratio = np.where(inside, 1 - dij_min / cutoff, 0.)
+    scaling_factor = ratio**2 * (3 - 2 * ratio) * (2 - 3 * ratio**2 + 2 * ratio**3)
 
     # MM1
     scaling_factor[np.where(dij_min < .8)] = 1.0
@@ -134,9 +136,11 @@ def get_scaling_factor_gradient_lrec(dij_min=None, dij_min_gradient=None, cutoff
     if dij_min_gradient is None:
         dij_min_gradient = get_dij_min_gradient(rij=rij)
 
-    ratio = 1 - dij_min / cutoff
-    scaling_factor_gradient = -12 * ratio * (2 * ratio**3 - 3 * ratio**2 + 1) * dij_min / cutoff**2 * dij_min_gradient
-    scaling_factor_gradient *= (ratio < 1.)
+    inside = dij_min < cutoff
+    ratio = np.where(inside, 1 - dij_min / cutoff, 0.)
+    scaling_factor_gradient = (-12 * ratio * (2 * ratio**3 - 3 * ratio**2 + 1)
+                               * np.where(inside, dij_min, 0.) / cutoff**2 * dij_min_gradient)
+    scaling_factor_gradient = np.where(inside, scaling_factor_gradient, 0.)
 
     # MM1
     scaling_factor_gradient[:, :, np.where(dij_min < .8)] = 0.0

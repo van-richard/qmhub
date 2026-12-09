@@ -29,13 +29,13 @@ class ElecNear(object):
         self.near_field_mask = DependArray(
             name="near_field_mask",
             func=ElecNear._get_near_field_mask,
-            kwargs={'cutoff': self.cutoff},
+            kwargs={'cutoff': self.cutoff, 'switching_type': self.switching_type},
             dependencies=[self.dij_min_buffered, self.near_field_buffered_mask],
         )
         self.dij_min = DependArray(
             name="dij_min",
             func=ElecNear._get_dij_min,
-            kwargs={'cutoff': self.cutoff},
+            kwargs={'cutoff': self.cutoff, 'switching_type': self.switching_type},
             dependencies=[self.dij_min_buffered],
         )
         self.rij = DependArray(
@@ -127,14 +127,18 @@ class ElecNear(object):
         return dij_min
 
     @staticmethod
-    def _get_near_field_mask(dij_min, mask, cutoff=None):
+    def _get_near_field_mask(dij_min, mask, cutoff=None, switching_type=None):
         _mask = np.copy(mask)
-        _mask[mask] = (dij_min < (cutoff - 1e-5)) # Add a small buffer to avoid numerical instability
+        # For LREC, trim only where weight and slope reach zero. Preserve the
+        # historical selection for other switches and direct private callers.
+        limit = cutoff if (switching_type or '').lower() == 'lrec' else cutoff - 1e-5
+        _mask[mask] = (dij_min < limit)
         return _mask
 
     @staticmethod
-    def _get_dij_min(dij_min, cutoff):
-        return dij_min[dij_min < (cutoff - 1e-5)] # Add a small buffer to avoid numerical instability
+    def _get_dij_min(dij_min, cutoff, switching_type=None):
+        limit = cutoff if (switching_type or '').lower() == 'lrec' else cutoff - 1e-5
+        return dij_min[dij_min < limit]
 
     @staticmethod
     def _get_masked_array(array, mask):

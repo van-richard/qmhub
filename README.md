@@ -157,6 +157,10 @@ Documentation
 Deployment identities, Q-Chem scratch-file behavior, and the OSU/HPCC validation
 record are documented in [Deployment and Q-Chem validation](docs/deployment_validation.rst).
 
+The candidate SQM input and LREC support corrections, their numerical scope,
+and pending integration checks are documented in
+[SQM character input and LREC support](docs/sqm_lrec_repairs.rst).
+
 Documentation sources are available in the [`docs`](docs) directory. The source
 repository is available on [GitHub](https://github.com/van-richard/qmhub/).
 

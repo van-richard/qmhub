@@ -15,6 +15,7 @@ Welcome to QMHub's documentation!
    deployment_validation
    local_environment_setup
    recentering_gradient_fix
+   sqm_lrec_repairs
 
 
 
